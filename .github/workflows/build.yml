@@ -25,6 +25,15 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew build --stacktrace --warning-mode all 2>&1 | tee build.log
+      - name: check mixin targets against the real Minecraft jar
+        if: always()
+        run: |
+          JAR=$(find ~/.gradle/caches/fabric-loom .gradle/loom-cache -name "*.jar" 2>/dev/null | grep -i "minecraft" | grep -iE "yarn|named" | grep -v sources | head -1)
+          echo "Minecraft jar: $JAR" | tee -a build.log
+          for c in net.minecraft.client.network.ClientPlayerEntity net.minecraft.client.network.ClientPlayNetworkHandler; do
+            echo "== $c" >> build.log
+            javap -p -cp "$JAR" "$c" | grep -E "addCritParticles|onEntityVelocityUpdate|onExplosion" >> build.log || echo "NOT FOUND" >> build.log
+          done
       - name: upload jar
         if: always()
         uses: actions/upload-artifact@v4
