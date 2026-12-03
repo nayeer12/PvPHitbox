@@ -1,0 +1,8 @@
+{
+  "crit_tick": {
+    "subtitle": "subtitles.pvphitbox.crit_tick",
+    "sounds": [
+      { "name": "pvphitbox:crit_tick", "stream": false }
+    ]
+  }
+}

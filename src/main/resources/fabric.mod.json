@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "pvphitbox",
+  "version": "${version}",
+  "name": "PvP Hitbox",
+  "description": "Hitboxes de jugadores, perlas, cargas de viento y flechas, sonido de crítico, jugadores rojos al recibir daño y menos knockback.",
+  "authors": ["Claude"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["net.pvphitbox.PvPHitbox"]
+  },
+  "mixins": ["pvphitbox.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}
