@@ -1,6 +1,12 @@
-# Compila el mod automáticamente en cada push (el .jar queda en "Artifacts").
+# Compila el mod automáticamente en cada push (el .jar queda en "Artifacts" y en la rama "jar").
 name: build
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -16,9 +22,25 @@ jobs:
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: build
-        run: ./gradlew build --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew build --stacktrace --warning-mode all 2>&1 | tee build.log
       - name: upload jar
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: PvPHitbox-1.21.11
           path: build/libs/
+      - name: publish jar to the "jar" branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp build/libs/*.jar /tmp/out/ 2>/dev/null || true
+          cp build.log /tmp/out/
+          cd /tmp/out
+          git init -q -b jar
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Build ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" jar
